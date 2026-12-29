@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0810">
+<title>VPN CORE</title>
+<style>
+:root{color-scheme:dark;font-family:Arial, sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#24102e 0,#100b15 42%,#08080b 100%);color:#f7f2fa;padding:22px 17px 35px}
+header{display:flex;align-items:center;justify-content:space-between;font-weight:800;letter-spacing:2px}
+.tag{font-size:10px;color:#b9ffda;border:1px solid #1b7148;background:#0b2418;padding:7px 10px;border-radius:30px}
+.card{background:linear-gradient(145deg,#17131d,#0d0e12);border:1px solid #302437;border-radius:25px;padding:20px;margin-top:18px;box-shadow:0 12px 35px #0008}
+.core-wrap{height:285px;display:grid;place-items:center;position:relative;overflow:hidden}
+.core{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#f9c9ff 0 4%,#d52bff 10%,#8014ae 28%,#25132d 52%,#101017 69%);box-shadow:0 0 25px #d52bff88,0 0 65px #9b16d977,inset 0 0 24px #ff9acb55;animation:pulse 2.5s infinite}
+.core:before,.core:after{content:"";position:absolute;border:2px solid #ef7fbb88;border-radius:50%;inset:-15px;transform:rotate(35deg) scaleY(.55)}
+.core:after{transform:rotate(-38deg) scaleY(.65);border-color:#9c43df88}
+.core span{font-size:30px;color:#240b31;text-shadow:0 0 8px white}
+@keyframes pulse{50%{transform:scale(1.045);filter:brightness(1.25)}}
+.line{height:2px;background:linear-gradient(90deg,transparent,#f18bbd,#282c35,#29d68b,transparent);margin:4px 0 24px;position:relative}
+.line:after{content:"";position:absolute;left:53%;top:-4px;width:10px;height:10px;border-radius:50%;background:#f58dbb;box-shadow:0 0 14px #ff80b8}
+.status{padding:18px;border:1px solid #252b2b;background:#0b1011;border-radius:20px;display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1px}
+.dot{width:11px;height:11px;border-radius:50%;background:#28d889;box-shadow:0 0 12px #28d889}
+.session{display:flex;align-items:center;justify-content:space-between;font-weight:800;letter-spacing:1px}
+.pill{font-size:10px;color:#45e99a;background:#10271d;border:1px solid #235d40;border-radius:20px;padding:7px 12px}
+button{border:0;color:white;font-weight:900;letter-spacing:2px}
+.main{width:100%;height:86px;border-radius:23px;margin-top:18px;font-size:23px;background:linear-gradient(110deg,#34334a,#171820 55%,#25142d);box-shadow:inset 0 2px 9px #ffffff22,0 8px 25px #0008}
+.main.blocked{background:linear-gradient(110deg,#51204d,#24142b 55%,#321426);box-shadow:0 0 24px #e04ca344}
+.small{color:#a69baa;font-size:12px;line-height:1.55;margin-top:14px}
+footer{text-align:center;color:#6f6574;font-size:10px;letter-spacing:1px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><span>◈ VPN CORE</span><span class="tag">LOCAL SYSTEM</span></header>
+<section class="card">
+  <div class="core-wrap"><div class="core"><span>◆</span></div></div>
+  <div class="line"></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">SISTEMA PREPARADO</span></div>
+</section>
+<section class="card">
+  <div class="session"><span>SESSION</span><span class="pill" id="pill">READY</span></div>
+  <button class="main" id="main" onclick="startOrToggle()">INICIAR</button>
+  <p class="small" id="hint">Inicia el servicio local. Internet seguirá funcionando hasta que actives el bloqueo.</p>
+</section>
+<footer>VPN CORE · LOCAL TRAFFIC CONTROL</footer>
+<script>
+let prepared=false, blocked=false;
+function render(){
+ const b=document.getElementById('main');
+ document.getElementById('status').textContent=blocked?'INTERNET BLOQUEADO':(prepared?'SISTEMA PREPARADO':'SISTEMA INACTIVO');
+ document.getElementById('pill').textContent=blocked?'BLOCKED':(prepared?'READY':'OFFLINE');
+ b.textContent=blocked?'RESTAURAR INTERNET':(prepared?'BLOQUEAR INTERNET':'INICIAR');
+ b.classList.toggle('blocked',blocked);
+ document.getElementById('hint').textContent=blocked?'El tráfico IPv4 e IPv6 está siendo descartado por la VPN local.':'La VPN está preparada o detenida; el tráfico de Internet está permitido.';
+ document.getElementById('dot').style.background=blocked?'#ef5d78':'#28d889';
+}
+function startOrToggle(){
+ if(!prepared){
+   if(window.AndroidCore){AndroidCore.prepare();document.getElementById('hint').textContent='Sigue los permisos de Android y vuelve a tocar INICIAR si es necesario.';}
+   else {document.getElementById('hint').textContent='Esta función requiere la aplicación Android instalada.';}
+ }else{
+   AndroidCore.toggle();
+   blocked=!blocked;
+   render();
+ }
+}
+window.refreshState=function(){if(window.AndroidCore){blocked=AndroidCore.currentState();prepared=AndroidCore.servicePrepared();render();}};
+</script>
+</body>
+</html>
